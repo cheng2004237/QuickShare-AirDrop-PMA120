@@ -3,7 +3,7 @@ set -eu
 
 bb=/data/adb/ksu/bin/busybox
 work="$1"
-STATE_DIR='/data/adb/quickshare-pma110'
+STATE_DIR='/data/adb/quickshare-pma120'
 config_loaded=0
 if [ -f "$work/config.env" ]; then
     # shellcheck source=config.env
@@ -99,7 +99,7 @@ if [ "${2:-}" = restore ]; then
 fi
 
 [ "$config_loaded" = 1 ] || { echo 'Missing config.env' >&2; exit 1; }
-test "$(getprop ro.build.display.id)" = "$TARGET_BUILD"
+test "$(getprop ro.product.model)" = "$TARGET_DEVICE"
 ensure_root_dir "$STATE_DIR"
 
 umask 077

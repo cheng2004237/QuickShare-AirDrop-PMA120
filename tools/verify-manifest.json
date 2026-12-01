@@ -1,7 +1,7 @@
 {
   "source_device": "CPH2841",
-  "target_device": "PMA110",
-  "target_build": "PMA110_17.0.0.105(CN01)",
+  "target_device": "PMA120",
+  "target_build": "*",
   "components": {
     "MoseyApp.apk": {
       "system_ext_path": "priv-app/MoseyApp/MoseyApp/MoseyApp.apk",

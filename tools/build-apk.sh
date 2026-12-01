@@ -169,7 +169,7 @@ if [ ! -f "$BUILD/signing.p12" ]; then
     openssl rand -hex 24 > "$BUILD/signing.pass"
     keytool -genkeypair -keystore "$BUILD/signing.p12" -storetype PKCS12 \
         -storepass:file "$BUILD/signing.pass" -alias quickshare \
-        -dname 'CN=Quick Share Restore for PMA110' -keyalg RSA -keysize 3072 -validity 10000
+        -dname 'CN=Quick Share Restore for PMA120' -keyalg RSA -keysize 3072 -validity 10000
 fi
 
 javac --release 8 -Xlint:-options -encoding UTF-8 -classpath "$ANDROID_JAR" -d "$BUILD/classes" \
@@ -181,6 +181,6 @@ javac --release 8 -Xlint:-options -encoding UTF-8 -classpath "$ANDROID_JAR" -d "
 zip -q -j "$BUILD/base.apk" "$BUILD/dex/classes.dex"
 "$BUILD_TOOLS/zipalign" -f -v 4 "$BUILD/base.apk" "$BUILD/aligned.apk" >"$BUILD/zipalign.log"
 "$BUILD_TOOLS/apksigner" sign --ks "$BUILD/signing.p12" --ks-pass "file:$BUILD/signing.pass" \
-    --out "$BUILD/QuickShare-PMA110.apk" "$BUILD/aligned.apk"
-"$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$BUILD/QuickShare-PMA110.apk"
-echo "Built APK: $BUILD/QuickShare-PMA110.apk"
+    --out "$BUILD/QuickShare-PMA120.apk" "$BUILD/aligned.apk"
+"$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$BUILD/QuickShare-PMA120.apk"
+echo "Built APK: $BUILD/QuickShare-PMA120.apk"

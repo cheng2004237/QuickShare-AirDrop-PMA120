@@ -95,7 +95,7 @@ public final class MainActivity extends Activity {
         TextView title = label("Quick Share 恢复", 31, INK);
         title.setTypeface(null, Typeface.BOLD);
         add(column, title, 0);
-        add(column, label("Find X9 Ultra 国行 · PMA110", 15, MUTED), 9);
+        add(column, label("Find X9 Ultra 卫星通讯版 国行 · PMA120", 15, MUTED), 9);
         add(column, label("确保 KernelSU Root 已就绪后点「加载」。如果提示等待软重启，完成软重启后再点一次「加载」。", 16, MUTED), 22);
 
         add(column, button("加载", true, () -> run("load", null)), 22);

@@ -20,7 +20,7 @@ esac
 . "$bundle/common.sh"
 
 # Default fallback values allow status/stop/logs cleanup even if config.env were absent.
-STATE_DIR='/data/adb/quickshare-pma110'
+STATE_DIR='/data/adb/quickshare-pma120'
 config_loaded=0
 if [ -f "$bundle/config.env" ]; then
     # shellcheck source=config.env
@@ -48,7 +48,7 @@ fail() {
 
 require_config() {
     [ "$config_loaded" = 1 ] || fail '缺少环境配置文件 config.env。'
-    [ -n "${TARGET_DEVICE:-}" ] && [ -n "${TARGET_BUILD:-}" ] && [ -n "${MOSEY_APK_SHA256:-}" ] ||
+    [ -n "${TARGET_DEVICE:-}" ] && [ -n "${MOSEY_APK_SHA256:-}" ] ||
         fail '环境配置文件 config.env 缺少必要字段。'
 }
 
@@ -179,9 +179,6 @@ check_build() {
     require_config
     [ "$(getprop ro.product.model)" = "$TARGET_DEVICE" ] ||
         fail "这份工具默认仅供 ${TARGET_DEVICE} 使用。"
-    actual_build="$(getprop ro.build.display.id)"
-    [ "$actual_build" = "$TARGET_BUILD" ] ||
-        fail "当前系统版本（${actual_build:-未知}）与配置的已验证版本（${TARGET_BUILD}）不一致。如需适配新固件，请修改 scripts/config.env 后重新构建。"
     [ "$(am get-started-user-state 0 2>/dev/null)" = RUNNING_UNLOCKED ] &&
         [ "$(getprop sys.boot_completed)" = 1 ] || fail '请解锁手机，等桌面完全加载后再试。'
     [ -x "$bb" ] && [ -x "$ksud" ] || fail '未找到 KernelSU 工具（/data/adb/ksud 与 busybox）。本工具目前仅适配 KernelSU。'

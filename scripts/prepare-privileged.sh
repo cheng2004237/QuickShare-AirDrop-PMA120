@@ -26,7 +26,7 @@ leaves_dir="$STATE_DIR/leaves"
 
 test "$(id -u)" = 0
 test "$(readlink /proc/self/ns/mnt)" = "$(readlink /proc/1/ns/mnt)"
-test "$(getprop ro.build.display.id)" = "$TARGET_BUILD"
+test "$(getprop ro.product.model)" = "$TARGET_DEVICE"
 test "$(getprop sys.boot_completed)" = 1
 test ! -e /data/adb/modules/codex-mosey-check
 test ! -e /data/adb/modules_update/codex-mosey-check
@@ -59,7 +59,7 @@ work="$1"
 bb=/data/adb/ksu/bin/busybox
 test "$(id -u)" = 0
 test "$(readlink /proc/self/ns/mnt)" = "$(readlink /proc/1/ns/mnt)"
-case "$work" in /data/adb/quickshare-pma110/leaves/leaf.*) ;; *) exit 1 ;; esac
+case "$work" in /data/adb/quickshare-pma120/leaves/leaf.*) ;; *) exit 1 ;; esac
 unmount_ours() {
     target="$1"
     source="$2"

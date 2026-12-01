@@ -1,8 +1,8 @@
-# Quick Share ↔ AirDrop Restore for OPPO Find X9 Ultra (CN / PMA110)
+# Quick Share ↔ AirDrop Restore for OPPO Find X9 Ultra 卫星通讯版 (CN / PMA120)
 
 简体中文 | [English](README_EN.md)
 
-这是面向国行 **OPPO Find X9 Ultra（`PMA110`）** 的非官方工具。在 KernelSU Root 环境下，通过临时挂载与配置变更加载 Mosey 组件，让 Google Quick Share 与 Apple AirDrop 互通。物理系统分区保留原样。
+这是面向国行 **OPPO Find X9 Ultra 卫星通讯版（`PMA120`）** 的非官方适配分支（基于上游 `PMA110` 仓库修改）。在 KernelSU Root 环境下，通过临时挂载与配置变更加载 Mosey 组件，让 Google Quick Share 与 Apple AirDrop 互通。物理系统分区保留原样。
 
 **v1.0 正式版。** 基于作者在国行 PMA110 上验证过的 v1.0.7，已确认手机端流程可用，并有与 Mac 双向互传小文件的实测记录。v1.0 安装包已在 macOS 上从实际固件镜像构建并通过签名校验。具体机型、固件和 Google Play 服务版本见下方基准环境。
 
@@ -20,9 +20,9 @@
 
 ## 一、基准环境与兼容性
 
-### 1. 作者已实测通过的基准环境
-- **机型**：国行 OPPO Find X9 Ultra（`ro.product.model = PMA110`）
-- **固件**：`PMA110_17.0.0.105(CN01)`
+### 1. 目标环境与上游基准
+- **适配目标机型**：国行 OPPO Find X9 Ultra 卫星通讯版（`ro.product.model = PMA120`）
+- **固件版本策略**：仅校验 `ro.product.model = PMA120`，不拦截 `ro.build.display.id`（上游已实测基准为 `PMA110_17.0.0.105(CN01)`）
 - **Google Play 服务（GMS）**：`26.45.31`（`versionCode = 264531035`）
 - **Root 管理器**：KernelSU（基准为 `ksud 3.3.1 (uapi: 5)` 和 KernelSU BusyBox）。临时 Root 也可用，前提是通过本工具执行软重启后仍可取得 Root。
 - **原厂 Mosey 组件来源**：海外同平台机型 `CPH2841`（`MoseyApp 1.0.927074190`）
@@ -36,8 +36,8 @@
 
 | 检查项 | 默认策略 | 说明 |
 | :--- | :--- | :--- |
-| **机型与系统固件**（`PMA110` / `PMA110_17.0.0.105(CN01)`） | **默认严格拦截**（可改配置自测） | 跨系统版本可能改变无线驱动（`wonder0`）、系统目录布局或 SELinux 策略。修改 [scripts/config.env](scripts/config.env) 中的 `TARGET_BUILD` 可开启同机型新固件自测，但不能保证自动兼容新固件。 |
-| **KernelSU 工具与 Root 独占目录** | **硬要求** | 需存在 `/data/adb/ksud` 与 `/data/adb/ksu/bin/busybox`；全部会话、锁与回滚状态均存放在 Root 独占的 `/data/adb/quickshare-pma110/`（`0700 root:root`），不信任 Shell 可写的 `/data/local/tmp`。暂不支持 Magisk / APatch。 |
+| **机型校验**（`PMA120`） | **仅校验机型，不拦截固件版本** | 默认严格校验 `ro.product.model = PMA120`，放行各 `ro.build.display.id` 固件版本。跨系统版本仍可能改变无线驱动（`wonder0`）、系统目录布局或 SELinux 策略，需自行承担兼容性风险。 |
+| **KernelSU 工具与 Root 独占目录** | **硬要求** | 需存在 `/data/adb/ksud` 与 `/data/adb/ksu/bin/busybox`；全部会话、锁与回滚状态均存放在 Root 独占的 `/data/adb/quickshare-pma120/`（`0700 root:root`），不信任 Shell 可写的 `/data/local/tmp`。暂不支持 Magisk / APatch。 |
 | **挂载点与系统更新** | **硬要求** | 准备特权扩展时检查 `/system/priv-app` 和 `/system/etc/permissions` 的挂载冲突，加载服务时检查 VINTF 目录与 APEX 清单的挂载冲突。OTA 状态查询失败或发现已准备待应用的更新时会中止。 |
 | **Google Play 服务（GMS）版本** | **弹窗确认并绑定版本号** | 开始改动前，非基准版本需要用户确认当前的精确 `versionCode`。确认后、改动前版本再次变化时会重新询问。点「取消」会保留当前挂载、权限和 GMS 配置。若已经开始撤回旧会话后才检测到版本变化，工具会停止后续步骤并提示查看状态。GMS UID 按用户 0 动态解析。 |
 | **Quick Share Extension（`com.google.android.mosey`）** | **核对用户 0 的安装状态** | 用户 0 未安装时可尝试准备特权目录并软重启。已安装时会核对 APK 路径和 SHA-256。包管理器查询失败、不同版本或拆分包更新都会中止操作。 |
@@ -175,7 +175,7 @@ ANDROID_JAR=/path/to/android-sdk/platforms/android-35/android.jar \
 
 ## 五、手机端使用方法
 
-1. 安装 `build/QuickShare-PMA110.apk`，并在 KernelSU 的「超级用户」中授权 **Quick Share 恢复**。
+1. 安装 `build/QuickShare-PMA120.apk`，并在 KernelSU 的「超级用户」中授权 **Quick Share 恢复**。
 2. 确保手机已具备 KernelSU Root 且用户 0 已打开过 Quick Share。
 3. 打开 **Quick Share 恢复**，点击 **「加载」**：
    - 若 Google Play 服务版本与基准不同，会先弹出确认框，由你决定是否继续。

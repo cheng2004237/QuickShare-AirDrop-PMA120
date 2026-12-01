@@ -1,8 +1,8 @@
-# Quick Share ↔ AirDrop Restore for OPPO Find X9 Ultra (CN / PMA110)
+# Quick Share ↔ AirDrop Restore for OPPO Find X9 Ultra Satellite Edition (CN / PMA120)
 
 [简体中文](README.md) | English
 
-An unofficial tool for the Mainland China **OPPO Find X9 Ultra (`PMA110`)**. Under a KernelSU Root environment, it dynamically loads the stock Mosey components through temporary in-memory overlays and local configuration adjustments to enable **Google Quick Share ↔ Apple AirDrop** interoperability, without modifying physical system partitions.
+An unofficial fork adapted for the Mainland China **OPPO Find X9 Ultra Satellite Edition (`PMA120`)** (based on the upstream `PMA110` repository). Under a KernelSU Root environment, it dynamically loads the stock Mosey components through temporary in-memory overlays and local configuration adjustments to enable **Google Quick Share ↔ Apple AirDrop** interoperability, without modifying physical system partitions.
 
 **v1.0 release.** This release is based on v1.0.7, which the author tested on a Mainland China `PMA110`. On-device testing covered the phone workflow, and earlier tests confirmed two-way small-file transfers with a Mac. The v1.0 APK was built on macOS using a real firmware image and passed signature verification. See the baseline below for the exact firmware and Google Play services versions.
 
@@ -20,9 +20,9 @@ An unofficial tool for the Mainland China **OPPO Find X9 Ultra (`PMA110`)**. Und
 
 ## 1. Baseline Environment & Compatibility
 
-### 1. Verified Author Baseline
-- **Device**: OPPO Find X9 Ultra, Mainland China (`ro.product.model = PMA110`)
-- **Firmware**: `PMA110_17.0.0.105(CN01)`
+### 1. Target Device & Upstream Baseline
+- **Target Device**: OPPO Find X9 Ultra Satellite Edition, Mainland China (`ro.product.model = PMA120`)
+- **Firmware Policy**: Checks `ro.product.model = PMA120` only; does not block on `ro.build.display.id` (upstream verified baseline was `PMA110_17.0.0.105(CN01)`)
 - **Google Play services (GMS)**: `26.45.31` (`versionCode = 264531035`)
 - **Root Manager**: KernelSU (baseline: `ksud 3.3.1 (uapi: 5)` and KernelSU BusyBox). Temporary Root also works, provided Root remains available after running soft reboot through this tool.
 - **Stock Mosey Component Source**: Global sibling model `CPH2841` (`MoseyApp 1.0.927074190`)
@@ -36,8 +36,8 @@ The author's baseline uses Coogle to lift Mainland China GMS restrictions. Wheth
 
 | Check | Default Policy | Details |
 | :--- | :--- | :--- |
-| **Device & Firmware** (`PMA110` / `PMA110_17.0.0.105(CN01)`) | **Strictly enforced by default** (configurable for self-testing) | Different firmware builds may change the wireless driver (`wonder0`), system layout, or SELinux policy. Updating `TARGET_BUILD` in [scripts/config.env](scripts/config.env) allows self-testing newer OTAs on the same device, with no guarantee of compatibility. |
-| **KernelSU Tools & Root-Only State Dir** | **Hard requirement** | Requires `/data/adb/ksud` and `/data/adb/ksu/bin/busybox`. All sessions, locks, and rollback states are stored in Root-only `/data/adb/quickshare-pma110/` (`0700 root:root`), never trusting shell-writable `/data/local/tmp`. Magisk and APatch are not supported. |
+| **Device Check** (`PMA120`) | **Model only (firmware build not blocked)** | Enforces `ro.product.model = PMA120` and allows any `ro.build.display.id`. Different firmware builds may still change the wireless driver (`wonder0`), system layout, or SELinux policy, so test at your own risk. |
+| **KernelSU Tools & Root-Only State Dir** | **Hard requirement** | Requires `/data/adb/ksud` and `/data/adb/ksu/bin/busybox`. All sessions, locks, and rollback states are stored in Root-only `/data/adb/quickshare-pma120/` (`0700 root:root`), never trusting shell-writable `/data/local/tmp`. Magisk and APatch are not supported. |
 | **Mount Points & Pending OTA** | **Hard requirement** | Checks for mount conflicts on `/system/priv-app` and `/system/etc/permissions` when preparing the privileged extension, and on the VINTF manifest directory and APEX list when starting the service. Aborts if pending OTA lookup fails or a staged update is ready. |
 | **Google Play services (GMS) Version** | **Prompt & pin exact `versionCode`** | Before making changes, any non-baseline GMS version triggers a confirmation dialog pinned to the exact `versionCode`. If the version changes again before modifications start, the tool prompts again. Canceling leaves mounts, permissions, and GMS config untouched. If a version change is detected after tearing down an old session, the tool stops and asks you to check status. GMS UID is resolved dynamically for User 0. |
 | **Quick Share Extension (`com.google.android.mosey`)** | **Verify User 0 install state** | If not installed for User 0, the tool attempts to stage the privileged overlay and soft reboot. If already installed, its APK path and SHA-256 are verified. Package manager query failures, mismatched versions, or split-APK updates abort execution. |
@@ -177,7 +177,7 @@ During packaging, the script verifies that the shim inside `daemon.tar` matches 
 
 > Note: The Android app UI and runtime messages are currently in Simplified Chinese: **「加载」** = Load, **「查看状态」** = Status, **「软重启」** = Soft Reboot, **「撤回」** = Rollback, **「查看日志」** = Logs.
 
-1. Install `build/QuickShare-PMA110.apk` and grant superuser access to **Quick Share 恢复** in KernelSU.
+1. Install `build/QuickShare-PMA120.apk` and grant superuser access to **Quick Share 恢复** in KernelSU.
 2. Ensure KernelSU Root is active and User 0 has opened Google Quick Share at least once.
 3. Open **Quick Share 恢复** and tap **「加载」 (Load)**:
    - If your Google Play services version differs from the baseline, a confirmation dialog will ask whether to proceed for that exact `versionCode`.
